@@ -1,0 +1,604 @@
+{% assign sid = section.id | replace: '_', '' | downcase %}
+{% assign ov = section.settings.overlay_strength | times: 0.01 %}
+{% assign ov_mid = section.settings.overlay_strength | times: 0.0045 %}
+
+{% style %}
+  .ai-hero-banner-{{ sid }} {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    {% if section.settings.enable_border_radius %}
+      border-radius: {{ section.settings.border_radius }}px;
+    {% endif %}
+  }
+
+  .ai-hero-banner-background-{{ sid }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    {% if section.settings.background_type == 'gradient' %}
+      background: {{ section.settings.background_gradient }};
+    {% elsif section.settings.background_type == 'image' %}
+      background-image: url('{{ section.settings.background_image | image_url: width: 2000 }}');
+      background-size: {{ section.settings.background_size }};
+      background-position: {{ section.settings.background_position }};
+      background-repeat: {{ section.settings.background_repeat }};
+    {% elsif section.settings.background_type == 'solid' %}
+      background-color: {{ section.settings.background_color }};
+    {% endif %}
+  }
+
+  .ai-hero-banner-container-{{ sid }} {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+    z-index: 3;
+    overflow: hidden;
+  }
+
+  .ai-hero-slideshow-track-{{ sid }} {
+    display: flex;
+    transition: transform 0.6s ease;
+    will-change: transform;
+  }
+
+  .ai-hero-banner-slide-{{ sid }} {
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .ai-hero-banner-slide-{{ sid }}::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    {% if section.settings.enable_readability_overlay %}
+      background: linear-gradient(
+        90deg,
+        {{ section.settings.overlay_tint | color_modify: 'alpha', ov }} 0%,
+        {{ section.settings.overlay_tint | color_modify: 'alpha', ov_mid }} {{ section.settings.overlay_mid_stop }}%,
+        {{ section.settings.overlay_tint | color_modify: 'alpha', 0 }} {{ section.settings.overlay_end_stop }}%
+      );
+    {% endif %}
+  }
+
+  .ai-hero-banner-content-wrapper-{{ sid }} {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    position: relative;
+    z-index: 4;
+    min-height: 80vh;
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    padding: 0 {{ section.settings.section_padding_horizontal }}px;
+    box-sizing: border-box;
+  }
+
+  .ai-hero-banner-left-{{ sid }} {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: {{ section.settings.section_padding_top }}px 0 {{ section.settings.section_padding_bottom }}px;
+  }
+
+  .ai-hero-banner-heading-{{ sid }} {
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .ai-hero-banner-subtext-{{ sid }} {
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .ai-hero-banner-buttons-{{ sid }} {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .ai-hero-banner-button-{{ sid }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+
+  .ai-hero-banner-features-{{ sid }} {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 4px;
+    column-gap: 24px;
+    margin-top: 14px;
+  }
+
+  .ai-hero-banner-feature-{{ sid }} {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .ai-hero-banner-feature-icon-{{ sid }} {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ai-hero-banner-feature-icon-{{ sid }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .ai-hero-banner-feature-text-{{ sid }} {
+    line-height: 1.1;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ai-hero-slideshow-dots-{{ sid }} {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+  }
+
+  .ai-hero-slideshow-dot-{{ sid }} {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(157,47,44,0.35);
+    cursor: pointer;
+    padding: 0;
+    transition: all 0.3s;
+  }
+
+  .ai-hero-slideshow-dot-{{ sid }}.active {
+    background: #9d2f2c;
+    width: 24px;
+    border-radius: 5px;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-hero-banner-content-wrapper-{{ sid }} {
+      padding: 0 {{ section.settings.section_padding_horizontal | times: 0.5 }}px;
+      min-height: auto;
+    }
+
+    .ai-hero-banner-left-{{ sid }} {
+      text-align: center;
+      align-items: center;
+      padding: {{ section.settings.section_padding_top | times: 0.6 }}px 0 {{ section.settings.section_padding_bottom | times: 0.6 | plus: 24 }}px;
+    }
+
+    .ai-hero-banner-buttons-{{ sid }} {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .ai-hero-banner-button-{{ sid }} {
+      width: 100%;
+    }
+
+    .ai-hero-banner-features-{{ sid }} {
+      justify-content: center;
+    }
+
+    {% if section.settings.enable_readability_overlay %}
+      .ai-hero-banner-slide-{{ sid }}::before {
+        background: linear-gradient(
+          180deg,
+          {{ section.settings.overlay_tint | color_modify: 'alpha', 0 }} 0%,
+          {{ section.settings.overlay_tint | color_modify: 'alpha', ov_mid }} 42%,
+          {{ section.settings.overlay_tint | color_modify: 'alpha', ov }} 100%
+        );
+      }
+    {% endif %}
+  }
+{% endstyle %}
+
+<ai-hero-slideshow-{{ sid }}
+  class="ai-hero-banner-{{ sid }}"
+  data-autoplay="{{ section.settings.enable_autoplay }}"
+  data-autoplay-speed="{{ section.settings.autoplay_speed }}"
+>
+  <div class="ai-hero-banner-background-{{ sid }}"></div>
+
+  <div class="ai-hero-banner-container-{{ sid }}">
+    <div class="ai-hero-slideshow-track-{{ sid }}" data-track>
+      {% for block in section.blocks %}
+        <div class="ai-hero-banner-slide-{{ sid }}"
+             {% if block.settings.background_image != blank %}
+               style="background-image:url('{{ block.settings.background_image | image_url: width: 2000 }}');"
+             {% endif %}
+             {{ block.shopify_attributes }}
+        >
+          <div class="ai-hero-banner-content-wrapper-{{ sid }}">
+            <div class="ai-hero-banner-left-{{ sid }}">
+              {% if block.settings.heading != blank %}
+                <h2 class="ai-hero-banner-heading-{{ sid }}"
+                    style="font-size:{{ block.settings.heading_size_desktop }}px;color:{{ block.settings.heading_color }};">
+                  {{ block.settings.heading }}
+                </h2>
+              {% endif %}
+
+              {% if block.settings.subtext != blank %}
+                <div class="ai-hero-banner-subtext-{{ sid }}"
+                     style="font-size:{{ block.settings.subtext_size }}px;color:{{ block.settings.subtext_color }};max-width:{{ block.settings.subtext_max_width }}px;">
+                  {{ block.settings.subtext }}
+                </div>
+              {% endif %}
+
+              <div class="ai-hero-banner-buttons-{{ sid }}">
+                {% if block.settings.primary_btn_text != blank %}
+                  <a href="{{ block.settings.primary_btn_link }}"
+                     class="ai-hero-banner-button-{{ sid }}"
+                     style="background:{{ block.settings.primary_button_bg }};color:{{ block.settings.primary_button_color }};border:2px solid {{ block.settings.primary_button_bg }};border-radius:{{ block.settings.primary_button_radius }}px;padding:{{ block.settings.primary_button_padding_vertical }}px {{ block.settings.primary_button_padding_horizontal }}px;">
+                    {{ block.settings.primary_btn_text }}
+                  </a>
+                {% endif %}
+
+                {% if block.settings.secondary_btn_text != blank %}
+                  <a href="{{ block.settings.secondary_btn_link }}"
+                     class="ai-hero-banner-button-{{ sid }}"
+                     style="background:transparent;color:{{ block.settings.secondary_button_color }};border:2px solid {{ block.settings.secondary_button_border }};border-radius:{{ block.settings.secondary_button_radius }}px;padding:{{ block.settings.secondary_button_padding_vertical }}px {{ block.settings.secondary_button_padding_horizontal }}px;">
+                    {{ block.settings.secondary_btn_text }}
+                  </a>
+                {% endif %}
+              </div>
+
+              {% if block.settings.enable_feature_list %}
+                <div class="ai-hero-banner-features-{{ sid }}">
+                  {% for i in (1..3) %}
+                    {%- assign icon_key = 'feature_' | append: i | append: '_icon' -%}
+                    {%- assign label_key = 'feature_' | append: i | append: '_label' -%}
+                    {%- assign feature_icon = block.settings[icon_key] -%}
+                    {%- assign feature_label = block.settings[label_key] -%}
+
+                    {% if feature_icon or feature_label != blank %}
+                      <div class="ai-hero-banner-feature-{{ sid }}">
+                        {% if feature_icon %}
+                          <div class="ai-hero-banner-feature-icon-{{ sid }}"
+                               style="width:{{ block.settings.feature_icon_size }}px;height:{{ block.settings.feature_icon_size }}px;flex:0 0 {{ block.settings.feature_icon_size }}px;">
+                            <img src="{{ feature_icon | image_url: width: 100 }}" alt="{{ feature_label | escape }}" loading="lazy" width="100" height="100">
+                          </div>
+                        {% endif %}
+                        {% if feature_label != blank %}
+                          <span class="ai-hero-banner-feature-text-{{ sid }}"
+                                style="font-size:{{ block.settings.feature_text_size }}px;color:{{ block.settings.feature_text_color }};">{{ feature_label }}</span>
+                        {% endif %}
+                      </div>
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if section.blocks.size > 1 and section.settings.show_dots %}
+      <div class="ai-hero-slideshow-dots-{{ sid }}" data-dots></div>
+    {% endif %}
+  </div>
+</ai-hero-slideshow-{{ sid }}>
+
+<script>
+  (function () {
+    const tag = 'ai-hero-slideshow-{{ sid }}';
+    if (!customElements.get(tag)) {
+      customElements.define(tag, class extends HTMLElement {
+        constructor() {
+          super();
+          this.currentIndex = 0;
+          this.autoplayTimer = null;
+        }
+
+        connectedCallback() {
+          this.track = this.querySelector('[data-track]');
+          this.slides = this.querySelectorAll('.ai-hero-banner-slide-{{ sid }}');
+          this.dotsContainer = this.querySelector('[data-dots]');
+
+          if (this.slides.length === 0) return;
+
+          this.autoplayEnabled = this.dataset.autoplay === 'true';
+          this.autoplaySpeed = (parseInt(this.dataset.autoplaySpeed) || 5) * 1000;
+
+          this.createDots();
+          this.update();
+          this.startAutoplay();
+
+          this.addEventListener('mouseenter', () => this.stopAutoplay());
+          this.addEventListener('mouseleave', () => this.startAutoplay());
+        }
+
+        createDots() {
+          if (!this.dotsContainer) return;
+          this.dotsContainer.innerHTML = '';
+          for (let i = 0; i < this.slides.length; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'ai-hero-slideshow-dot-{{ sid }}';
+            dot.addEventListener('click', () => this.goTo(i));
+            this.dotsContainer.appendChild(dot);
+          }
+        }
+
+        update() {
+          this.track.style.transform = `translateX(-${this.currentIndex * 100}%)`;
+          if (this.dotsContainer) {
+            this.dotsContainer.querySelectorAll('button').forEach((d, i) => {
+              d.classList.toggle('active', i === this.currentIndex);
+            });
+          }
+        }
+
+        go(direction) {
+          this.currentIndex = (this.currentIndex + direction + this.slides.length) % this.slides.length;
+          this.update();
+        }
+
+        goTo(index) {
+          this.currentIndex = index;
+          this.update();
+          this.restartAutoplay();
+        }
+
+        startAutoplay() {
+          if (!this.autoplayEnabled || this.slides.length < 2) return;
+          this.stopAutoplay();
+          this.autoplayTimer = setInterval(() => this.go(1), this.autoplaySpeed);
+        }
+
+        stopAutoplay() {
+          if (this.autoplayTimer) {
+            clearInterval(this.autoplayTimer);
+            this.autoplayTimer = null;
+          }
+        }
+
+        restartAutoplay() {
+          this.stopAutoplay();
+          this.startAutoplay();
+        }
+
+        disconnectedCallback() {
+          this.stopAutoplay();
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero slideshow",
+  "tag": "section",
+  "settings": [
+    { "type": "header", "content": "Background layer" },
+    {
+      "type": "select",
+      "id": "background_type",
+      "label": "Background type",
+      "options": [
+        { "value": "gradient", "label": "Gradient" },
+        { "value": "image", "label": "Image" },
+        { "value": "solid", "label": "Solid color" }
+      ],
+      "default": "gradient"
+    },
+    {
+      "type": "text",
+      "id": "background_gradient",
+      "label": "Gradient",
+      "default": "linear-gradient(135deg, #F7EAEA 0%, #FDECEC 50%, #FFF5F5 100%)"
+    },
+    { "type": "image_picker", "id": "background_image", "label": "Background image" },
+    {
+      "type": "select",
+      "id": "background_size",
+      "label": "Background size",
+      "options": [
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Contain" },
+        { "value": "auto", "label": "Auto" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "select",
+      "id": "background_position",
+      "label": "Background position",
+      "options": [
+        { "value": "top left", "label": "Top left" },
+        { "value": "top center", "label": "Top center" },
+        { "value": "top right", "label": "Top right" },
+        { "value": "center left", "label": "Center left" },
+        { "value": "center center", "label": "Center center" },
+        { "value": "center right", "label": "Center right" },
+        { "value": "bottom left", "label": "Bottom left" },
+        { "value": "bottom center", "label": "Bottom center" },
+        { "value": "bottom right", "label": "Bottom right" }
+      ],
+      "default": "center center"
+    },
+    {
+      "type": "select",
+      "id": "background_repeat",
+      "label": "Background repeat",
+      "options": [
+        { "value": "no-repeat", "label": "No repeat" },
+        { "value": "repeat", "label": "Repeat" },
+        { "value": "repeat-x", "label": "Repeat horizontally" },
+        { "value": "repeat-y", "label": "Repeat vertically" }
+      ],
+      "default": "no-repeat"
+    },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#F7EAEA" },
+
+    { "type": "header", "content": "Slide readability overlay" },
+    {
+      "type": "checkbox",
+      "id": "enable_readability_overlay",
+      "label": "Gradient overlay on slide backgrounds",
+      "default": true,
+      "info": "Stronger on the left where text sits; fades toward the right so photography stays clear."
+    },
+    {
+      "type": "color",
+      "id": "overlay_tint",
+      "label": "Overlay tint",
+      "default": "#fff8f6",
+      "info": "Usually a light cream or white for dark/maroon type."
+    },
+    {
+      "type": "range",
+      "id": "overlay_strength",
+      "label": "Overlay strength (left edge)",
+      "min": 25,
+      "max": 95,
+      "step": 5,
+      "unit": "%",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "overlay_mid_stop",
+      "label": "Gradient mid point",
+      "min": 25,
+      "max": 55,
+      "step": 1,
+      "unit": "%",
+      "default": 38,
+      "info": "Where the overlay is about half as strong before fading out."
+    },
+    {
+      "type": "range",
+      "id": "overlay_end_stop",
+      "label": "Fade out by",
+      "min": 55,
+      "max": 92,
+      "step": 1,
+      "unit": "%",
+      "default": 72,
+      "info": "Fully transparent from this point to the right."
+    },
+
+    { "type": "header", "content": "Slideshow behavior" },
+    { "type": "checkbox", "id": "enable_autoplay", "label": "Enable autoplay", "default": true },
+    { "type": "range", "id": "autoplay_speed", "label": "Autoplay speed", "min": 2, "max": 10, "step": 1, "unit": "s", "default": 5 },
+    { "type": "checkbox", "id": "show_dots", "label": "Show dots indicator", "default": true },
+
+    { "type": "header", "content": "Layout" },
+    { "type": "range", "id": "max_width", "label": "Max width", "min": 800, "max": 1600, "step": 100, "unit": "px", "default": 1200 },
+    { "type": "range", "id": "section_padding_top", "label": "Top padding", "min": 0, "max": 150, "step": 10, "unit": "px", "default": 60 },
+    { "type": "range", "id": "section_padding_bottom", "label": "Bottom padding", "min": 0, "max": 150, "step": 10, "unit": "px", "default": 0 },
+    { "type": "range", "id": "section_padding_horizontal", "label": "Horizontal padding", "min": 0, "max": 100, "step": 10, "unit": "px", "default": 40 },
+
+    { "type": "header", "content": "Style" },
+    { "type": "checkbox", "id": "enable_border_radius", "label": "Enable border radius", "default": true },
+    { "type": "range", "id": "border_radius", "label": "Border radius", "min": 0, "max": 40, "step": 4, "unit": "px", "default": 12 }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        { "type": "header", "content": "Slide background" },
+        { "type": "image_picker", "id": "background_image", "label": "Background image (with lady on right)" },
+
+        { "type": "header", "content": "Heading" },
+        { "type": "html", "id": "heading", "label": "Heading", "default": "Fix Dry Eyes,<br>Eye Strain, and<br>Vision Fatigue", "info": "Use <br> for line breaks" },
+        { "type": "range", "id": "heading_size_desktop", "label": "Desktop size", "min": 20, "max": 80, "step": 2, "unit": "px", "default": 52 },
+        { "type": "color", "id": "heading_color", "label": "Color", "default": "#9d2f2c" },
+
+        { "type": "header", "content": "Subtext" },
+        { "type": "html", "id": "subtext", "label": "Subtext", "default": "Clinically developed supplements designed to support long term eye health in the digital age." },
+        { "type": "range", "id": "subtext_size", "label": "Font size", "min": 12, "max": 24, "step": 1, "unit": "px", "default": 16 },
+        { "type": "range", "id": "subtext_max_width", "label": "Max width", "min": 300, "max": 800, "step": 20, "unit": "px", "default": 460 },
+        { "type": "color", "id": "subtext_color", "label": "Color", "default": "#9d2f2c" },
+
+        { "type": "header", "content": "Primary button" },
+        { "type": "text", "id": "primary_btn_text", "label": "Text", "default": "Shop Eye Health Products" },
+        { "type": "url", "id": "primary_btn_link", "label": "Link" },
+        { "type": "color", "id": "primary_button_bg", "label": "Background", "default": "#9d2f2c" },
+        { "type": "color", "id": "primary_button_color", "label": "Text color", "default": "#FFFFFF" },
+        { "type": "range", "id": "primary_button_radius", "label": "Border radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 4 },
+        { "type": "range", "id": "primary_button_padding_vertical", "label": "Vertical padding", "min": 8, "max": 30, "step": 2, "unit": "px", "default": 14 },
+        { "type": "range", "id": "primary_button_padding_horizontal", "label": "Horizontal padding", "min": 16, "max": 60, "step": 4, "unit": "px", "default": 28 },
+
+        { "type": "header", "content": "Secondary button" },
+        { "type": "text", "id": "secondary_btn_text", "label": "Text", "default": "View Best Sellers" },
+        { "type": "url", "id": "secondary_btn_link", "label": "Link" },
+        { "type": "color", "id": "secondary_button_border", "label": "Border color", "default": "#9d2f2c" },
+        { "type": "color", "id": "secondary_button_color", "label": "Text color", "default": "#9d2f2c" },
+        { "type": "range", "id": "secondary_button_radius", "label": "Border radius", "min": 0, "max": 40, "step": 2, "unit": "px", "default": 4 },
+        { "type": "range", "id": "secondary_button_padding_vertical", "label": "Vertical padding", "min": 8, "max": 30, "step": 2, "unit": "px", "default": 14 },
+        { "type": "range", "id": "secondary_button_padding_horizontal", "label": "Horizontal padding", "min": 16, "max": 60, "step": 4, "unit": "px", "default": 28 },
+
+        { "type": "header", "content": "Feature list" },
+        { "type": "checkbox", "id": "enable_feature_list", "label": "Enable feature list", "default": true },
+        { "type": "range", "id": "feature_icon_size", "label": "Icon size", "min": 16, "max": 80, "step": 2, "unit": "px", "default": 20 },
+        { "type": "range", "id": "feature_text_size", "label": "Text size", "min": 12, "max": 20, "step": 1, "unit": "px", "default": 13 },
+        { "type": "color", "id": "feature_text_color", "label": "Text color", "default": "#7a4a4a" },
+
+        { "type": "header", "content": "Feature 1" },
+        { "type": "image_picker", "id": "feature_1_icon", "label": "Icon" },
+        { "type": "text", "id": "feature_1_label", "label": "Label", "default": "Clinically Developed" },
+
+        { "type": "header", "content": "Feature 2" },
+        { "type": "image_picker", "id": "feature_2_icon", "label": "Icon" },
+        { "type": "text", "id": "feature_2_label", "label": "Label", "default": "Natural Ingredients" },
+
+        { "type": "header", "content": "Feature 3" },
+        { "type": "image_picker", "id": "feature_3_icon", "label": "Icon" },
+        { "type": "text", "id": "feature_3_label", "label": "Label", "default": "Trusted by 1000+ Customers" }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Hero slideshow",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}
